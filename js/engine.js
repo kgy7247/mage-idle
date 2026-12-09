@@ -1122,9 +1122,12 @@
         ctx.lineWidth = 3;
         ctx.strokeText(q.text, q.x, q.y);
         ctx.fillText(q.text, q.x, q.y);
-        ctx.font = 'bold 7px sans-serif';
+        ctx.font = 'bold 7px "Pretendard",sans-serif';
         ctx.fillStyle = '#ffe9a0';
-        ctx.fillText('치명타!', q.x, q.y - 13);
+        ctx.strokeStyle = 'rgba(90,30,0,0.85)';
+        ctx.lineWidth = 2;
+        ctx.strokeText('치명타!', q.x, q.y - 19);
+        ctx.fillText('치명타!', q.x, q.y - 19);
       } else {
         ctx.font = 'bold 11px "Pretendard",sans-serif';
         ctx.fillStyle = q.color;
