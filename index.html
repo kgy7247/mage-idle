@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0810">
+<title>대마법사 봉식 · 방치형 마법사 키우기</title>
+<meta name="description" content="어둠의 던전을 스스로 걸어가며 마법을 퍼붓는 방치형 판타지 게임. 대마법사 봉식을 키워 지하 깊은 곳의 리치 왕을 쓰러뜨리세요.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/portrait.png">
+<link rel="apple-touch-icon" href="assets/portrait.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ── 상단 헤더 ── -->
+  <header id="hdr">
+    <div class="hero">
+      <div class="portrait-wrap">
+        <img id="portraitImg" src="assets/portrait.png" alt="대마법사 봉식 초상화" draggable="false">
+        <div class="portrait-ring"></div>
+        <span id="lvBadge">레벨 1</span>
+      </div>
+      <div class="hero-meta">
+        <div class="hero-name">대마법사 <b>봉식</b></div>
+        <div class="hero-rank" id="heroRank">견습 마법사</div>
+        <div class="xpbar"><i id="xpFill"></i><span id="xpText">0%</span></div>
+      </div>
+    </div>
+    <div class="wallet">
+      <div class="cur cur-gold" id="curGold">
+        <i class="ico ico-gold"></i>
+        <div class="cur-body"><b id="goldVal">0</b><em id="gpsVal">+0/초</em></div>
+      </div>
+      <div class="cur cur-gem">
+        <i class="ico ico-gem"></i><b id="gemVal">0</b>
+      </div>
+      <div class="cur cur-mana">
+        <i class="ico ico-stone"></i><b id="stoneVal">0</b>
+      </div>
+    </div>
+    <div class="hdr-btns">
+      <button class="icon-btn" id="btnRank" aria-label="명예의 전당">
+        <svg viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"/><path d="M12 12v5M8.5 20h7M10 17h4v3h-4z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnBook" aria-label="몬스터 도감">
+        <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/><path d="M8 7h7M8 10.5h5"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSet" aria-label="설정">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.6M12 18.4V21M4.6 7.8l2.2 1.3M17.2 14.9l2.2 1.3M4.6 16.2l2.2-1.3M17.2 9.1l2.2-1.3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── 2D 자동 횡이동 전투 화면 ── -->
+  <section id="field">
+    <canvas id="cv"></canvas>
+
+    <div id="stageBar">
+      <div class="stage-title">
+        <span id="stageDungeon">지하 감옥 1층</span>
+        <em id="stageName">슬라임 소굴</em>
+      </div>
+      <div class="wave-track" id="waveTrack">
+        <i data-w="0"></i><i data-w="1"></i><i data-w="2"></i><i data-w="3"></i><i class="boss" data-w="4"></i>
+      </div>
+      <div class="wave-fill-wrap"><i id="waveFill"></i><span id="waveText">웨이브 1/5 · 처치 0/6</span></div>
+    </div>
+
+    <div id="fieldLeft">
+      <span class="pill" id="autoPill"><b>자동 전투</b> 켜짐</span>
+      <span class="pill pill-hp" id="hpPill">체력 100%</span>
+    </div>
+
+    <button id="questBanner" class="quest-banner">
+      <span class="q-tag">퀘스트</span>
+      <span class="q-body"><b id="questTitle">슬라임 사냥</b><em id="questProg">0 / 15</em></span>
+      <span class="q-reward"><i class="ico ico-gem"></i><b id="questReward">30</b></span>
+      <span class="q-ready">수령</span>
+    </button>
+
+    <button id="bossRetry" class="boss-retry" hidden>보스 재도전</button>
+    <div id="fieldToast" class="field-toast"></div>
+    <div id="deathVeil" class="death-veil" hidden><span id="deathMsg">쓰러졌다…</span></div>
+  </section>
+
+  <!-- ── 하단 4탭 ── -->
+  <main id="panel">
+    <div class="panel-head">
+      <div class="buff-strip">
+        <span>공격력 <b id="buffAtk">+0%</b></span>
+        <span>골드 <b id="buffGold">+0%</b></span>
+        <span>치명타 <b id="buffCrit">0%</b></span>
+      </div>
+      <div class="multi-wrap" id="multiWrap">
+        <span class="multi-label">강화 배수</span>
+        <button data-multi="1" class="on">×1</button>
+        <button data-multi="10">×10</button>
+        <button data-multi="max">최대</button>
+      </div>
+    </div>
+
+    <div class="page" id="page-stats">
+      <div id="statList" class="stat-list"></div>
+      <div class="hint">버튼을 <b>꾹 누르면</b> 계속 강화됩니다.</div>
+    </div>
+
+    <div class="page" id="page-skills" hidden>
+      <div class="slot-row" id="skillSlots"></div>
+      <div class="hint">장착한 마법은 <b>자동 시전</b>되며, 아이콘을 탭하면 즉시 발동합니다.</div>
+      <div id="skillList" class="skill-list"></div>
+    </div>
+
+    <div class="page" id="page-gear" hidden>
+      <div class="summon-bar">
+        <div class="summon-txt"><b>유물 소환</b><em>무작위 부위의 유물 등급 +1</em></div>
+        <button id="btnSummon" class="btn btn-gem">소환 <i class="ico ico-gem"></i>40</button>
+      </div>
+      <div id="gearList" class="gear-list"></div>
+      <div class="passive-box">
+        <div class="passive-title">패시브 효과 합산</div>
+        <div id="passiveList" class="passive-list"></div>
+      </div>
+    </div>
+
+    <div class="page" id="page-rebirth" hidden>
+      <div class="rebirth-top">
+        <div class="moon-orb"><i></i><span id="stoneGain">+0</span></div>
+        <div class="rebirth-info">
+          <div class="rb-title">환생의 제단</div>
+          <p id="rebirthDesc">지하 <b>10층</b> 도달 시 환생할 수 있습니다.</p>
+          <div class="rb-stat">보유 마력석 <b id="rbStones">0</b> · 환생 <b id="rbCount">0</b>회</div>
+          <button id="btnRebirth" class="btn btn-rebirth">환생하기</button>
+        </div>
+      </div>
+      <div class="sub-title">영구 강화</div>
+      <div id="rebirthList" class="rebirth-list"></div>
+    </div>
+  </main>
+
+  <nav id="tabs">
+    <button class="tab on" data-tab="stats"><i class="tab-ico tab-stats"></i><span>스탯</span></button>
+    <button class="tab" data-tab="skills"><i class="tab-ico tab-skills"></i><span>마법</span></button>
+    <button class="tab" data-tab="gear"><i class="tab-ico tab-gear"></i><span>장비</span></button>
+    <button class="tab" data-tab="rebirth"><i class="tab-ico tab-rebirth"></i><span>환생</span></button>
+  </nav>
+</div>
+
+<!-- ── 모달 ── -->
+<div id="modalRoot" class="modal-root" hidden>
+  <div class="modal-scrim" data-close="1"></div>
+  <div class="modal-card" id="modalCard">
+    <div class="modal-head"><h2 id="modalTitle">설정</h2><button class="modal-x" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
