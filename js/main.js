@@ -119,6 +119,14 @@
 
     setInterval(() => { UI.tick(); }, 220);
     setInterval(() => { autosave(); }, 5000);
+    // 강화 등 즉시 저장 (0.35초 스로틀)
+    let quickLast = 0;
+    UI.onSave = () => {
+      const now = Date.now();
+      if (now - quickLast < 350) return;
+      quickLast = now;
+      D.save(S);
+    };
 
     const ro = new ResizeObserver(() => { Engine.resize(); });
     ro.observe(document.getElementById('field'));

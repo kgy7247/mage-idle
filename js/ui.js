@@ -807,7 +807,7 @@
     toastT = setTimeout(() => t.classList.remove('show'), 1500);
   };
 
-  U.markDirty = function () { U.dirty = true; };
+  U.markDirty = function () { U.dirty = true; if (U.onSave) U.onSave(); };
 
   U.setDeath = function (on, msg) {
     const v = $('deathVeil');
