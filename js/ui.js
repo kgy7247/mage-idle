@@ -704,7 +704,7 @@
       <h3>게임 정보</h3>
       <p style="font-size:9px;color:#7f74a0;line-height:1.6;margin:0">
         대마법사 봉식 1.0 · 방치형 자동 횡이동 판타지<br>
-        모든 그래픽은 인공지능으로 생성한 오리지널 픽셀아트이며, 사운드는 Web Audio로 실시간 합성됩니다.
+        모든 그래픽은 인공지능으로 생성한 오리지널 픽셀아트이며, 사운드는 웹 오디오로 실시간 합성됩니다.
       </p>
       <button class="modal-btn ghost" id="btnReset" style="margin-top:12px">기록 초기화</button>
     `);
