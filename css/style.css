@@ -34,7 +34,7 @@ b,em,i{font-style:normal;}
 
 #app{
   position:relative;display:flex;flex-direction:column;
-  width:100%;max-width:430px;height:100dvh;height:100vh;
+  width:100%;max-width:430px;height:100vh;height:100dvh;
   background:#0a0812;
   box-shadow:0 0 0 1px #221a33,0 0 60px rgba(90,50,180,.25);
   overflow:hidden;
